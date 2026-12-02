@@ -1,6 +1,14 @@
 // biome-ignore-all assist/source/organizeImports: ANT-ONLY import markers must not be reordered
 import { feature } from 'bun:bundle';
-import { type KeyboardEvent, Box, Text, useTheme, useThemeSetting, useTerminalFocus } from '@anthropic/ink';
+import {
+  type KeyboardEvent,
+  Box,
+  Text,
+  useTheme,
+  useThemeSetting,
+  useTerminalFocus,
+  hasCursorUpViewportYankBug,
+} from '@anthropic/ink';
 import * as React from 'react';
 import { useState, useCallback } from 'react';
 import { useKeybinding, useKeybindings } from '../../keybindings/useKeybinding.js';
@@ -56,6 +64,7 @@ import { useIsInsideModal } from '../../context/modalContext.js';
 import { SearchBox } from '../SearchBox.js';
 import { isSupportedTerminal, hasAccessToIDEExtensionDiffFeature } from '../../utils/ide.js';
 import { getInitialSettings, getSettingsForSource, updateSettingsForSource } from '../../utils/settings/settings.js';
+import { resolveStreamingShowPartialLine, resolveStreamingTextEnabled } from '../../utils/streamingDisplay.js';
 import { getUserMsgOptIn, setUserMsgOptIn } from '../../bootstrap/state.js';
 import { DEFAULT_OUTPUT_STYLE_NAME } from 'src/constants/outputStyles.js';
 import { isEnvTruthy, isRunningOnHomespace } from 'src/utils/envUtils.js';
@@ -370,6 +379,37 @@ export function Config({
         logEvent('tengu_reduce_motion_setting_changed', {
           enabled: prefersReducedMotion,
         });
+      },
+    },
+    {
+      id: 'streamingTextEnabled',
+      label: 'Stream assistant text',
+      value: resolveStreamingTextEnabled(settingsData?.streamingTextEnabled, {
+        reducedMotion: settingsData?.prefersReducedMotion ?? false,
+        viewportYank: hasCursorUpViewportYankBug(),
+      }),
+      type: 'boolean' as const,
+      onChange(streamingTextEnabled: boolean) {
+        updateSettingsForSource('userSettings', { streamingTextEnabled });
+        setSettingsData(prev => ({ ...prev, streamingTextEnabled }));
+        setAppState(prev => ({
+          ...prev,
+          settings: { ...prev.settings, streamingTextEnabled },
+        }));
+      },
+    },
+    {
+      id: 'streamingShowPartialLine',
+      label: 'Show in-progress line',
+      value: resolveStreamingShowPartialLine(settingsData?.streamingShowPartialLine),
+      type: 'boolean' as const,
+      onChange(streamingShowPartialLine: boolean) {
+        updateSettingsForSource('userSettings', { streamingShowPartialLine });
+        setSettingsData(prev => ({ ...prev, streamingShowPartialLine }));
+        setAppState(prev => ({
+          ...prev,
+          settings: { ...prev.settings, streamingShowPartialLine },
+        }));
       },
     },
     {
@@ -1304,6 +1344,14 @@ export function Config({
     if (settingsData?.autoUpdatesChannel !== initialSettingsData.current?.autoUpdatesChannel) {
       formattedChanges.push(`Set auto-update channel to ${chalk.bold(settingsData?.autoUpdatesChannel ?? 'latest')}`);
     }
+    if (settingsData?.streamingTextEnabled !== initialSettingsData.current?.streamingTextEnabled) {
+      formattedChanges.push(`${settingsData?.streamingTextEnabled ? 'Enabled' : 'Disabled'} streaming assistant text`);
+    }
+    if (settingsData?.streamingShowPartialLine !== initialSettingsData.current?.streamingShowPartialLine) {
+      formattedChanges.push(
+        `${settingsData?.streamingShowPartialLine === false ? 'Disabled' : 'Enabled'} in-progress line streaming`,
+      );
+    }
     if (formattedChanges.length > 0) {
       onClose(formattedChanges.join('\n'));
     } else {
@@ -1317,6 +1365,8 @@ export function Config({
     currentOutputStyle,
     currentLanguage,
     settingsData?.autoUpdatesChannel,
+    settingsData?.streamingTextEnabled,
+    settingsData?.streamingShowPartialLine,
     isFastModeEnabled() ? (settingsData as Record<string, unknown> | undefined)?.fastMode : undefined,
     onClose,
   ]);
@@ -1360,6 +1410,8 @@ export function Config({
       // ThemePicker's Ctrl+T writes this key directly — include it so the
       // disk state reverts along with the in-memory AppState.settings restore.
       syntaxHighlightingDisabled: iu?.syntaxHighlightingDisabled,
+      streamingTextEnabled: iu?.streamingTextEnabled,
+      streamingShowPartialLine: iu?.streamingShowPartialLine,
       // permissions: the defaultMode onChange (above) spreads the MERGED
       // settingsData.permissions into userSettings — project/policy allow/deny
       // arrays can leak to disk. Spread the full initial snapshot so the

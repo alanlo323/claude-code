@@ -50,6 +50,11 @@ import { sendNotification } from '../services/notifier.js';
 import { startPreventSleep, stopPreventSleep } from '../services/preventSleep.js';
 import { useTerminalNotification, hasCursorUpViewportYankBug } from '@anthropic/ink';
 import {
+  resolveStreamingShowPartialLine,
+  resolveStreamingTextEnabled,
+  visibleStreamingPreview,
+} from '../utils/streamingDisplay.js';
+import {
   createFileStateCacheWithSizeLimit,
   mergeFileStateCaches,
   READ_FILE_STATE_CACHE_SIZE,
@@ -1787,22 +1792,37 @@ export function REPL({
   // throttle batches rapid updates). Cleared on message arrival (messages.ts)
   // so displayedMessages switches from deferredMessages to messages atomically.
   const [streamingText, setStreamingText] = useState<string | null>(null);
+  // Full buffer, including deltas received while the preview is hidden, so
+  // turning streaming back on mid-reply paints everything received so far.
+  const streamingTextRef = useRef<string | null>(null);
   const reducedMotion = useAppState(s => s.settings.prefersReducedMotion) ?? false;
-  const showStreamingText = !reducedMotion && !hasCursorUpViewportYankBug();
-  const onStreamingText = useCallback(
-    (f: (current: string | null) => string | null) => {
-      if (!showStreamingText) return;
-      setStreamingText(f);
-    },
-    [showStreamingText],
-  );
+  const streamingTextSetting = useAppState(s => s.settings.streamingTextEnabled);
+  const showPartialLineSetting = useAppState(s => s.settings.streamingShowPartialLine);
+  const showStreamingText = resolveStreamingTextEnabled(streamingTextSetting, {
+    reducedMotion,
+    viewportYank: hasCursorUpViewportYankBug(),
+  });
+  const showPartialLine = resolveStreamingShowPartialLine(showPartialLineSetting);
+  const showStreamingTextRef = useRef(showStreamingText);
+  showStreamingTextRef.current = showStreamingText;
+  const onStreamingText = useCallback((f: (current: string | null) => string | null) => {
+    const next = f(streamingTextRef.current);
+    streamingTextRef.current = next;
+    // Skip per-token setState while hidden so a conhost viewport yank
+    // cannot fire. A null clear always lands, so a later toggle cannot
+    // resurrect the previous turn.
+    if (next === null || showStreamingTextRef.current) {
+      setStreamingText(next);
+    }
+  }, []);
+  useLayoutEffect(() => {
+    if (showStreamingText) {
+      setStreamingText(streamingTextRef.current);
+    }
+  }, [showStreamingText]);
 
-  // Hide the in-progress source line so text streams line-by-line, not
-  // char-by-char. lastIndexOf returns -1 when no newline, giving '' → null.
-  // Guard on showStreamingText so toggling reducedMotion mid-stream
-  // immediately hides the streaming preview.
-  const visibleStreamingText =
-    streamingText && showStreamingText ? streamingText.substring(0, streamingText.lastIndexOf('\n') + 1) || null : null;
+  // Derived each render so /config and settings.json apply mid-reply.
+  const visibleStreamingText = visibleStreamingPreview(streamingText, showStreamingText, showPartialLine);
 
   const [lastQueryCompletionTime, setLastQueryCompletionTime] = useState(0);
   const [spinnerMessage, setSpinnerMessage] = useState<string | null>(null);
@@ -5540,7 +5560,8 @@ export function REPL({
   // not loading — deferredMessages only matters during streaming (keeps input
   // responsive); after the turn ends, showing messages immediately prevents a
   // jitter gap where the spinner is gone but the answer hasn't appeared yet.
-  // Only reducedMotion users keep the deferred path during loading.
+  // Reduced motion and streamingTextEnabled: false keep the deferred path
+  // during loading. An explicit streamingTextEnabled: true paints live.
   const usesSyncMessages = showStreamingText || !isLoading;
   // When viewing an agent, never fall through to leader — empty until
   // bootstrap/stream fills. Closes the see-leader-type-agent footgun.

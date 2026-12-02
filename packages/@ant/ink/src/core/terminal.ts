@@ -171,8 +171,12 @@ export function supportsExtendedKeys(): boolean {
  *  SetConsoleCursorPosition follows the cursor into scrollback
  *  (microsoft/terminal#14774), yanking users to the top of their buffer
  *  mid-stream. WT_SESSION catches WSL-in-Windows-Terminal where platform
- *  is linux but output still routes through conhost. */
+ *  is linux but output still routes through conhost.
+ *  xterm.js frontends (VS Code, Cursor, Windsurf) draw their own viewport
+ *  and do not surface that yank, so streaming text stays enabled there.
+ *  TERM_PROGRAM is sync; the XTVERSION probe fills in later renders. */
 export function hasCursorUpViewportYankBug(): boolean {
+  if (isXtermJs()) return false
   return process.platform === 'win32' || !!process.env.WT_SESSION
 }
 

@@ -1004,6 +1004,24 @@ export const SettingsSchema = lazySchema(() =>
         .describe(
           'Reduce or disable animations for accessibility (spinner shimmer, flash effects, etc.)',
         ),
+      streamingTextEnabled: z
+        .boolean()
+        .optional()
+        .describe(
+          'Show assistant text as it streams. Unset keeps the default: ' +
+            'on, except under reduced motion or the cursor-up viewport ' +
+            'bug (Windows conhost / Windows Terminal). true forces ' +
+            'streaming on, false waits for the full reply. Applies ' +
+            'immediately.',
+        ),
+      streamingShowPartialLine: z
+        .boolean()
+        .optional()
+        .describe(
+          'When streaming text is on, show the in-progress line as ' +
+            'tokens arrive. false reveals only complete lines. ' +
+            'Default: true. Applies immediately.',
+        ),
       autoMemoryEnabled: z
         .boolean()
         .optional()
