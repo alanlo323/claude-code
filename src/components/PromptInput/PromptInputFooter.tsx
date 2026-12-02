@@ -374,8 +374,8 @@ function PipeStatusInline(): React.ReactNode {
       <Box height={1} paddingLeft={2}>
         <Text dimColor>
           {selectedPipes.length > 0
-            ? `当前普通 prompt 走 ${routeMode === 'local' ? '本地 main' : '已选 sub'}；切换不会清空选择`
-            : '当前未选择 pipe；普通 prompt 会在本地 main 对话执行'}
+            ? `當前普通 prompt 走 ${routeMode === 'local' ? '本地 main' : '已選 sub'}；切換不會清空選擇`
+            : '當前未選擇 pipe；普通 prompt 會在本地 main 對話執行'}
         </Text>
       </Box>
       {allPipes.map((name, idx) => {

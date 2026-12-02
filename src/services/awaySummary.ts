@@ -23,7 +23,7 @@ const PROMPT_EN =
   'The user stepped away and is coming back. Write exactly 1-3 short sentences. Start by stating the high-level task — what they are building or debugging, not implementation details. Next: the concrete next step. Skip status reports and commit recaps.'
 
 const PROMPT_ZH =
-  '用户离开后回来了。用中文写 1-3 句话。先说明用户在做什么（高层目标，不是实现细节），然后说明下一步具体操作。不要写状态报告或提交总结。'
+  '用戶離開後回來了。用中文寫 1-3 句話。先說明用戶在做什麼（高層目標，不是實現細節），然後說明下一步具體操作。不要寫狀態報告或提交總結。'
 
 function buildAwaySummaryPrompt(memory: string | null): string {
   const memoryBlock = memory

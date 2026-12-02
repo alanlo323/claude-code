@@ -63,7 +63,7 @@ export function UserBubble({ entry }: UserBubbleProps) {
                   onClick={() => setExpanded(true)}
                   className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-display font-medium text-white/90 hover:bg-white/15 transition-colors"
                 >
-                  <span>展开</span>
+                  <span>展開</span>
                   <ChevronDown className="h-3 w-3" />
                 </button>
               </div>

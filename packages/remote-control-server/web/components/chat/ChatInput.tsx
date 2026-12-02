@@ -36,7 +36,7 @@ export function ChatInput({
   isLoading = false,
   onInterrupt,
   disabled = false,
-  placeholder = '给 Claude 发送消息…',
+  placeholder = '給 Claude 發送消息…',
   supportsImages = false,
   commands,
   className,
@@ -298,7 +298,7 @@ export function ChatInput({
 
       {/* 提示文本 */}
       <div className="text-center mt-1.5">
-        <span className="text-[11px] text-text-muted font-display">Enter 发送，Shift+Enter 换行</span>
+        <span className="text-[11px] text-text-muted font-display">Enter 發送，Shift+Enter 換行</span>
       </div>
     </div>
   );

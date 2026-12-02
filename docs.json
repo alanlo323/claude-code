@@ -11,10 +11,10 @@
   "navigation": {
     "groups": [
       {
-        "group": "开始",
+        "group": "開始",
         "pages": [
           {
-            "group": "介绍",
+            "group": "介紹",
             "pages": [
               "docs/introduction/what-is-claude-code",
               "docs/introduction/why-this-whitepaper",
@@ -24,7 +24,7 @@
         ]
       },
       {
-        "group": "对话是如何运转的",
+        "group": "對話是如何運轉的",
         "pages": [
           "docs/conversation/the-loop",
           "docs/conversation/streaming",
@@ -32,7 +32,7 @@
         ]
       },
       {
-        "group": "工具：AI 的双手",
+        "group": "工具：AI 的雙手",
         "pages": [
           "docs/tools/what-are-tools",
           "docs/tools/file-operations",
@@ -51,7 +51,7 @@
         ]
       },
       {
-        "group": "多 Agent 协作",
+        "group": "多 Agent 協作",
         "pages": [
           "docs/agent/sub-agents",
           "docs/agent/worktree-isolation",
@@ -59,7 +59,7 @@
         ]
       },
       {
-        "group": "可扩展性",
+        "group": "可擴展性",
         "pages": [
           "docs/extensibility/mcp-protocol",
           "docs/extensibility/hooks",
@@ -69,7 +69,7 @@
         ]
       },
       {
-        "group": "安全与权限",
+        "group": "安全與權限",
         "pages": [
           "docs/safety/why-safety-matters",
           "docs/safety/permission-model",
@@ -80,7 +80,7 @@
         ]
       },
       {
-        "group": "揭秘：隐藏功能与内部机制",
+        "group": "揭秘：隱藏功能與內部機制",
         "pages": [
           "docs/internals/three-tier-gating",
           "docs/internals/feature-flags",
@@ -95,10 +95,10 @@
         ]
       },
       {
-        "group": "隐藏功能详解",
+        "group": "隱藏功能詳解",
         "pages": [
           {
-            "group": "Agent 与协作",
+            "group": "Agent 與協作",
             "pages": [
               "docs/features/coordinator-mode",
               "docs/features/fork-subagent",
@@ -110,7 +110,7 @@
             ]
           },
           {
-            "group": "运行模式",
+            "group": "運行模式",
             "pages": [
               "docs/features/kairos",
               "docs/features/voice-mode",
@@ -123,7 +123,7 @@
             ]
           },
           {
-            "group": "工具增强",
+            "group": "工具增強",
             "pages": [
               "docs/features/mcp-skills",
               "docs/features/tree-sitter-bash",
@@ -137,7 +137,7 @@
             ]
           },
           {
-            "group": "上下文与自动化",
+            "group": "上下文與自動化",
             "pages": [
               "docs/features/token-budget",
               "docs/features/context-collapse",
@@ -149,7 +149,7 @@
         ]
       },
       {
-        "group": "基础设施与依赖",
+        "group": "基礎設施與依賴",
         "pages": [
           "docs/auto-updater",
           "docs/lsp-integration",
@@ -176,7 +176,7 @@
     }
   },
   "search": {
-    "prompt": "搜索 Claude Code 架构文档..."
+    "prompt": "搜索 Claude Code 架構文檔..."
   },
   "seo": {
     "metatags": {

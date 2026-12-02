@@ -53,8 +53,8 @@ const registry = new AgentAdapterRegistry()
 const SCRIPT = `
 export const meta = { name: 'registry-demo', description: 'multi-adapter routing' }
 phase('Route')
-const research = await agent('深度调研任务', { agentType: 'researcher', label: 'research' })
-const quick = await agent('快速小任务', { label: 'quick' })
+const research = await agent('深度調研任務', { agentType: 'researcher', label: 'research' })
+const quick = await agent('快速小任務', { label: 'quick' })
 return { research, quick }
 `
 
@@ -115,7 +115,7 @@ if (import.meta.main) {
         `research(agentType:researcher) → ${ret.research.startsWith('[strong]') ? 'strong adapter ✓' : '??'}`,
       )
       console.log(
-        `quick(默认)               → ${ret.quick.startsWith('[fast]') ? 'fast adapter ✓' : '??'}`,
+        `quick(默認)               → ${ret.quick.startsWith('[fast]') ? 'fast adapter ✓' : '??'}`,
       )
     }
   } finally {

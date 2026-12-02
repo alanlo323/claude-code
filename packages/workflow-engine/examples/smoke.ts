@@ -38,10 +38,10 @@ const SMOKE_SCRIPT =
   `
 export const meta = { name: 'smoke', description: 'minimal end-to-end smoke' }
 phase('Smoke')
-const angles = ['一句话定义', '一个最核心价值']
+const angles = ['一句話定義', '一個最核心價值']
 const points = await parallel(
   angles.map(a => () =>
-    agent('用简短一句话（30 字内）说明 workflow 编排的「' + a + '」。', {
+    agent('用簡短一句話（30 字內）說明 workflow 編排的「' + a + '」。', {
       label: 'p:' + a,
       schema: ` +
   JSON.stringify(POINT_SCHEMA) +
@@ -51,7 +51,7 @@ const points = await parallel(
 )
 const clean = points.filter(Boolean)
 const joined = clean.map(p => p.point).join('；')
-const summary = await agent('把以下要点综合成一句中文结论。要点：' + joined, {
+const summary = await agent('把以下要點綜合成一句中文結論。要點：' + joined, {
   label: 'summary',
 })
 return { points: clean, summary }
@@ -101,7 +101,7 @@ async function llmAgent(params: AgentRunParams): Promise<AgentRunResult> {
   const client = clientRef.client
   if (client === null) return { kind: 'dead' }
   const schemaInstruction = params.schema
-    ? '\n\n以单独 JSON 对象回答（无围栏无解释），匹配 schema：\n' +
+    ? '\n\n以單獨 JSON 對象回答（無圍欄無解釋），匹配 schema：\n' +
       JSON.stringify(params.schema)
     : ''
   const release = await apiSem.acquire()
@@ -212,7 +212,7 @@ function makePorts(runsDir: string): WorkflowPorts {
 async function main(): Promise<void> {
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) {
-    console.error('✗ 缺少 ANTHROPIC_API_KEY 环境变量')
+    console.error('✗ 缺少 ANTHROPIC_API_KEY 環境變量')
     process.exit(1)
   }
   clientRef.client = new Anthropic({ apiKey, logLevel: 'off' })
@@ -238,11 +238,11 @@ async function main(): Promise<void> {
     points: Array<{ point: string }>
     summary: string
   }
-  console.log('\n━━━━━━━━ 冒烟结果 ━━━━━━━━')
+  console.log('\n━━━━━━━━ 冒煙結果 ━━━━━━━━')
   for (const p of ret.points) console.log(`• ${p.point}`)
-  console.log(`\n综合：${ret.summary}`)
+  console.log(`\n綜合：${ret.summary}`)
   console.log(
-    `\n✓ PASS：端到端通路正常（${ret.points.length} 要点 + 综合，3 次模型调用）`,
+    `\n✓ PASS：端到端通路正常（${ret.points.length} 要點 + 綜合，3 次模型調用）`,
   )
 }
 

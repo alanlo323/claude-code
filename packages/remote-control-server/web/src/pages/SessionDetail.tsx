@@ -285,7 +285,7 @@ export function SessionDetail({ sessionId }: SessionDetailProps) {
         </div>
 
         {/* Chat messages — unified ChatView */}
-        <ChatView entries={entries} isLoading={isLoading} emptyTitle="开始对话" emptyDescription="输入消息开始聊天" />
+        <ChatView entries={entries} isLoading={isLoading} emptyTitle="開始對話" emptyDescription="輸入消息開始聊天" />
 
         {/* Unified Permission Panel — above input */}
         {pendingPermissions.length > 0 && (
@@ -311,7 +311,7 @@ export function SessionDetail({ sessionId }: SessionDetailProps) {
           isLoading={isLoading}
           onInterrupt={handleInterrupt}
           disabled={closed}
-          placeholder={closed ? '会话已关闭' : '输入消息...'}
+          placeholder={closed ? '會話已關閉' : '輸入消息...'}
         />
 
         {/* Task Panel */}

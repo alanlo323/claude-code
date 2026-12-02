@@ -32,7 +32,7 @@ export function SessionSidebar({ sessions, activeId, onSelect, onNew, className 
       {/* 头部 */}
       <div className="flex items-center justify-between px-3 py-3 border-b border-border">
         {!collapsed && (
-          <span className="text-xs font-display font-medium text-text-muted uppercase tracking-wider">会话</span>
+          <span className="text-xs font-display font-medium text-text-muted uppercase tracking-wider">會話</span>
         )}
         <div className="flex items-center gap-1">
           {!collapsed && onNew && (
@@ -56,7 +56,7 @@ export function SessionSidebar({ sessions, activeId, onSelect, onNew, className 
 
       {/* 会话列表 — 分段 */}
       {!collapsed && (
-        <nav className="flex-1 overflow-y-auto py-2" aria-label="历史会话">
+        <nav className="flex-1 overflow-y-auto py-2" aria-label="歷史會話">
           {groups.map(group => (
             <div key={group.label}>
               <div className="px-3 py-1.5">
@@ -85,7 +85,7 @@ export function SessionSidebar({ sessions, activeId, onSelect, onNew, className 
           ))}
           {sessions.length === 0 && (
             <div className="flex items-center justify-center py-8">
-              <span className="text-xs text-text-muted font-display">暂无会话</span>
+              <span className="text-xs text-text-muted font-display">暫無會話</span>
             </div>
           )}
         </nav>

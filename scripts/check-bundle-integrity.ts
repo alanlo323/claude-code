@@ -138,20 +138,20 @@ async function listJsFiles(dir: string): Promise<string[]> {
 async function main() {
   const distDir = resolve(process.argv[2] || './dist')
 
-  console.log(`\n🔍 检查构建产物完整性: ${distDir}\n`)
+  console.log(`\n🔍 檢查構建產物完整性: ${distDir}\n`)
 
   // 1. 列出所有 chunk 文件（递归，覆盖 Vite 的 dist/chunks/ 布局）
   let files: string[]
   try {
     files = await listJsFiles(distDir)
   } catch {
-    console.error(`❌ 无法读取目录: ${distDir}`)
-    console.error('   请先运行 bun run build')
+    console.error(`❌ 無法讀取目錄: ${distDir}`)
+    console.error('   請先運行 bun run build')
     process.exit(1)
   }
 
   const fileSet = new Set(files)
-  console.log(`📦 找到 ${files.length} 个 JS 文件\n`)
+  console.log(`📦 找到 ${files.length} 個 JS 文件\n`)
 
   const findings: Finding[] = []
 
@@ -308,7 +308,7 @@ async function main() {
   const bunRuntimeOnly = warnings.filter(f => f.type === 'bun-runtime-only')
 
   if (brokenRefs.length > 0) {
-    console.log('❌ 断裂的 chunk 引用（引用了不存在的文件）:')
+    console.log('❌ 斷裂的 chunk 引用（引用了不存在的文件）:')
     for (const f of brokenRefs) {
       console.log(`   ${f.file}:${f.line} → ${f.module}`)
     }
@@ -316,51 +316,51 @@ async function main() {
   }
 
   if (thirdPartyRequires.length > 0) {
-    console.log('❌ 通过 __require() 引用的第三方模块（生产环境会找不到）:')
+    console.log('❌ 通過 __require() 引用的第三方模塊（生產環境會找不到）:')
     const grouped = groupByModule(thirdPartyRequires)
     for (const [mod, items] of grouped) {
-      console.log(`   "${mod}" — 出现 ${items.length} 次:`)
+      console.log(`   "${mod}" — 出現 ${items.length} 次:`)
       for (const f of items.slice(0, 5)) {
         console.log(`     ${f.file}:${f.line}`)
       }
-      if (items.length > 5) console.log(`     ... 还有 ${items.length - 5} 处`)
+      if (items.length > 5) console.log(`     ... 還有 ${items.length - 5} 處`)
     }
     console.log()
   }
 
   if (thirdPartyImports.length > 0) {
-    console.log('❌ 通过 import() 动态引用的第三方模块（生产环境会找不到）:')
+    console.log('❌ 通過 import() 動態引用的第三方模塊（生產環境會找不到）:')
     const grouped = groupByModule(thirdPartyImports)
     for (const [mod, items] of grouped) {
-      console.log(`   "${mod}" — 出现 ${items.length} 次:`)
+      console.log(`   "${mod}" — 出現 ${items.length} 次:`)
       for (const f of items.slice(0, 5)) {
         console.log(`     ${f.file}:${f.line}`)
       }
-      if (items.length > 5) console.log(`     ... 还有 ${items.length - 5} 处`)
+      if (items.length > 5) console.log(`     ... 還有 ${items.length - 5} 處`)
     }
     console.log()
   }
 
   if (thirdPartyNodeRequires.length > 0) {
     console.log(
-      '❌ 通过 nodeRequire() 引用的第三方模块（绕过打包，生产环境会找不到）:',
+      '❌ 通過 nodeRequire() 引用的第三方模塊（繞過打包，生產環境會找不到）:',
     )
     const grouped = groupByModule(thirdPartyNodeRequires)
     for (const [mod, items] of grouped) {
-      console.log(`   "${mod}" — 出现 ${items.length} 次:`)
+      console.log(`   "${mod}" — 出現 ${items.length} 次:`)
       for (const f of items.slice(0, 5)) {
         console.log(`     ${f.file}:${f.line}`)
       }
-      if (items.length > 5) console.log(`     ... 还有 ${items.length - 5} 处`)
+      if (items.length > 5) console.log(`     ... 還有 ${items.length - 5} 處`)
     }
     console.log()
   }
 
   if (bunRuntimeOnly.length > 0) {
-    console.log('⚠️  Bun 运行时专用模块（Node.js 环境会失败）:')
+    console.log('⚠️  Bun 運行時專用模塊（Node.js 環境會失敗）:')
     const grouped = groupByModule(bunRuntimeOnly)
     for (const [mod, items] of grouped) {
-      console.log(`   "${mod}" — 出现 ${items.length} 次`)
+      console.log(`   "${mod}" — 出現 ${items.length} 次`)
     }
     console.log()
   }
@@ -368,15 +368,15 @@ async function main() {
   // 4. 总结
   console.log('─'.repeat(50))
   if (errors.length === 0 && warnings.length === 0) {
-    console.log('✅ 构建产物完整性检查通过，未发现问题。')
+    console.log('✅ 構建產物完整性檢查通過，未發現問題。')
   } else {
-    console.log(`📊 总计: ${errors.length} 个错误, ${warnings.length} 个警告`)
+    console.log(`📊 總計: ${errors.length} 個錯誤, ${warnings.length} 個警告`)
     if (errors.length > 0) {
       console.log(
-        `\n💡 修复建议:
-   - 第三方模块问题：在 build.ts 中通过 external 选项排除，或确保它们被正确打包到 chunk 中
-   - 断链问题：检查 build 时是否有文件被意外删除或构建不完整
-   - Bun 专用模块：确保运行时使用 bun 而非 node`,
+        `\n💡 修復建議:
+   - 第三方模塊問題：在 build.ts 中通過 external 選項排除，或確保它們被正確打包到 chunk 中
+   - 斷鏈問題：檢查 build 時是否有文件被意外刪除或構建不完整
+   - Bun 專用模塊：確保運行時使用 bun 而非 node`,
       )
     }
   }

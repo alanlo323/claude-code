@@ -13,30 +13,30 @@ type SkillAction = {
 
 const ACTION_LABEL_COLUMN_WIDTH = 28;
 
-const ABOUT_TEXT = `# Skill Learning (自动学习)
+const ABOUT_TEXT = `# Skill Learning (自動學習)
 
-Skill Learning 是一个闭环学习系统，通过观察用户的操作模式自动提取直觉(instinct)，
-并在达到阈值后生成可复用的 skill 文件、agent 和 command。
+Skill Learning 是一個閉環學習系統，通過觀察用戶的操作模式自動提取直覺(instinct)，
+並在達到閾值後生成可複用的 skill 文件、agent 和 command。
 
 ## 工作流程
-1. **Observe** — 记录每轮对话中的工具调用、用户纠正、错误解决模式
-2. **Analyze** — 使用启发式或 LLM 后端分析观察数据，提取 instinct candidate
-3. **Evolve** — 将高置信度 instinct 聚类，生成 skill/agent/command 候选
-4. **Lifecycle** — 对生成的 skill 进行去重、版本比较、归档或替换
+1. **Observe** — 記錄每輪對話中的工具調用、用戶糾正、錯誤解決模式
+2. **Analyze** — 使用啟發式或 LLM 後端分析觀察數據，提取 instinct candidate
+3. **Evolve** — 將高置信度 instinct 聚類，生成 skill/agent/command 候選
+4. **Lifecycle** — 對生成的 skill 進行去重、版本比較、歸檔或替換
 
 ## 子命令
-- /skill-learning status       — 查看当前项目的观察和直觉数量
-- /skill-learning ingest       — 从 transcript 导入观察数据
-- /skill-learning evolve       — 生成 skill 候选 (--generate 写入磁盘)
-- /skill-learning export       — 导出 instinct 为 JSON
-- /skill-learning import       — 导入 instinct JSON
-- /skill-learning prune        — 清理过期的 pending instinct
-- /skill-learning promote      — 将 instinct/gap 提升为全局范围
-- /skill-learning projects     — 列出所有已知的项目范围
+- /skill-learning status       — 查看當前項目的觀察和直覺數量
+- /skill-learning ingest       — 從 transcript 導入觀察數據
+- /skill-learning evolve       — 生成 skill 候選 (--generate 寫入磁盤)
+- /skill-learning export       — 導出 instinct 為 JSON
+- /skill-learning import       — 導入 instinct JSON
+- /skill-learning prune        — 清理過期的 pending instinct
+- /skill-learning promote      — 將 instinct/gap 提升為全局範圍
+- /skill-learning projects     — 列出所有已知的項目範圍
 
-## 启用方式
+## 啟用方式
 - SKILL_LEARNING_ENABLED=1 或 FEATURE_SKILL_LEARNING=1
-- 状态: ${isSkillLearningEnabled() ? '已启用' : '未启用'}
+- 狀態: ${isSkillLearningEnabled() ? '已啟用' : '未啟用'}
 `;
 
 async function getStatusText(): Promise<string> {

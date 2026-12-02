@@ -41,7 +41,7 @@ export function PlanDisplay({ entry }: PlanDisplayProps) {
             <path d="M4 2L8 6L4 10" stroke="currentColor" strokeWidth="1.5" fill="none" />
           </svg>
 
-          <span className="text-xs font-display font-medium text-text-secondary">执行计划</span>
+          <span className="text-xs font-display font-medium text-text-secondary">執行計劃</span>
 
           <span className="text-[10px] text-text-muted font-mono">
             {completed}/{total}

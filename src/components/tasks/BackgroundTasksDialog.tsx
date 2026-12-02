@@ -478,11 +478,11 @@ export function BackgroundTasksDialog({ onDone, toolUseContext, initialDetailTas
             >
               {task.status === 'failed' && task.error ? (
                 <Box flexDirection="column">
-                  <Text color="error">失败原因：{task.error}</Text>
-                  <Text color="subtle">用 /workflows 查看阶段与 agent 实时进度</Text>
+                  <Text color="error">失敗原因：{task.error}</Text>
+                  <Text color="subtle">用 /workflows 查看階段與 agent 實時進度</Text>
                 </Box>
               ) : (
-                <Text color="subtle">用 /workflows 查看阶段与 agent 实时进度</Text>
+                <Text color="subtle">用 /workflows 查看階段與 agent 實時進度</Text>
               )}
             </Dialog>
           </Box>

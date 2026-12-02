@@ -96,7 +96,7 @@ async function llmAgent(params: AgentRunParams): Promise<AgentRunResult> {
   if (client === null) return { kind: 'dead' }
 
   const schemaInstruction = params.schema
-    ? '\n\n你必须以一个【单独的 JSON 对象】作为整段回答（不要 Markdown 代码围栏、不要任何解释），该对象须匹配如下 JSON Schema：\n' +
+    ? '\n\n你必須以一個【單獨的 JSON 對象】作為整段回答（不要 Markdown 代碼圍欄、不要任何解釋），該對象須匹配如下 JSON Schema：\n' +
       JSON.stringify(params.schema)
     : ''
 
@@ -133,7 +133,7 @@ async function llmAgent(params: AgentRunParams): Promise<AgentRunResult> {
       .trim()
     if (truncated) {
       console.error(
-        paint.yellow(`  ⚠ 输出被 max_tokens 截断（${outputTokens} tokens）`),
+        paint.yellow(`  ⚠ 輸出被 max_tokens 截斷（${outputTokens} tokens）`),
       )
     }
     return { kind: 'ok', output: text, usage: { outputTokens } }
@@ -261,7 +261,7 @@ function makePorts(runsDir: string): WorkflowPorts {
 async function main(): Promise<void> {
   const topic = process.argv[2]
   if (!topic) {
-    console.error(paint.red('✗ 用法：run.ts <研究主题>'))
+    console.error(paint.red('✗ 用法：run.ts <研究主題>'))
     console.error(paint.dim('  例：bun run run.ts "Edge Computing"'))
     process.exit(1)
   }
@@ -296,15 +296,15 @@ async function main(): Promise<void> {
   }
   console.log(
     paint.bold(
-      paint.green(`\n════════ 技术研究报告：${ret.topic ?? topic} ════════`),
+      paint.green(`\n════════ 技術研究報告：${ret.topic ?? topic} ════════`),
     ),
   )
   console.log(
     paint.dim(
-      `角度数=${ret.anglesCovered ?? '?'} 深挖=${ret.findingsDeepened ?? '?'}`,
+      `角度數=${ret.anglesCovered ?? '?'} 深挖=${ret.findingsDeepened ?? '?'}`,
     ),
   )
-  console.log(ret.report ?? '(无报告输出)')
+  console.log(ret.report ?? '(無報告輸出)')
 }
 
 // 仅作为脚本直接运行时启动（import 不触发，便于冒烟/复用端口工厂）

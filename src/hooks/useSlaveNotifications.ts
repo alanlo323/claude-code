@@ -73,7 +73,7 @@ function makeNotification(
     case 'prompt_ack':
       return {
         key: `slave-ack-${slaveName}`,
-        text: `[${shortName}] ✓ 已接收任务`,
+        text: `[${shortName}] ✓ 已接收任務`,
         priority: 'low',
         timeoutMs: 2500,
         fold: foldSlaveNotif,
@@ -82,7 +82,7 @@ function makeNotification(
     case 'done':
       return {
         key: `slave-done-${slaveName}`,
-        text: `[${shortName}] ✓ 任务完成`,
+        text: `[${shortName}] ✓ 任務完成`,
         priority: 'medium',
         timeoutMs: 5000,
         fold: foldSlaveNotif,
@@ -91,7 +91,7 @@ function makeNotification(
     case 'error':
       return {
         key: `slave-error-${slaveName}`,
-        text: `[${shortName}] ✗ 错误: ${truncate(entry.content, 60)}`,
+        text: `[${shortName}] ✗ 錯誤: ${truncate(entry.content, 60)}`,
         color: 'error',
         priority: 'high',
         timeoutMs: 8000,
@@ -109,7 +109,7 @@ function makeNotification(
     case 'prompt':
       return {
         key: `slave-prompt-${slaveName}`,
-        text: `[${shortName}] ▶ 开始处理: ${truncate(entry.content, 50)}`,
+        text: `[${shortName}] ▶ 開始處理: ${truncate(entry.content, 50)}`,
         priority: 'medium',
         timeoutMs: 4000,
       }

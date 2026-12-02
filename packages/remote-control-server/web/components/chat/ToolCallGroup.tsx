@@ -174,9 +174,9 @@ function buildSummary(entries: ToolCallEntry[]): string {
     parts.push(count === 1 ? name : `${count} 次${name}`);
   }
 
-  if (parts.length === 0) return `${entries.length} 个工具调用`;
+  if (parts.length === 0) return `${entries.length} 個工具調用`;
   if (parts.length === 1) return parts[0];
-  return `${entries.length} 个工具: ${parts.join('、')}`;
+  return `${entries.length} 個工具: ${parts.join('、')}`;
 }
 
 /** 简化工具名称 */

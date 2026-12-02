@@ -55,7 +55,7 @@ function resolveBunExecutable(): string {
 
   const bunPath = Bun.which('bun')
   if (!bunPath) {
-    throw new Error('环境变量 PATH 中未找到 bun')
+    throw new Error('環境變量 PATH 中未找到 bun')
   }
 
   // 已经是 bun.exe，直接返回
