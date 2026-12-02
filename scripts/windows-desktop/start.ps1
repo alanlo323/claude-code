@@ -13,11 +13,44 @@ $handler = [Net.Http.HttpClientHandler]::new()
 $handler.UseProxy = $false
 $client = [Net.Http.HttpClient]::new($handler)
 $client.Timeout = [TimeSpan]::FromSeconds(2)
-function Test-Health {
+function Test-Health([int]$Port) {
     try {
-        $response = $client.GetAsync('http://127.0.0.1:3000/health').GetAwaiter().GetResult()
+        $response = $client.GetAsync("http://127.0.0.1:${Port}/health").GetAwaiter().GetResult()
         try { return $response.IsSuccessStatusCode } finally { $response.Dispose() }
     } catch { return $false }
+}
+function Test-LoopbackPort([int]$Port) {
+    $listener = $null
+    try {
+        $listener = New-Object System.Net.Sockets.TcpListener ([Net.IPAddress]::Loopback, $Port)
+        $listener.Server.ExclusiveAddressUse = $false
+        $listener.Server.SetSocketOption([Net.Sockets.SocketOptionLevel]::Socket, [Net.Sockets.SocketOptionName]::ReuseAddress, $true)
+        $listener.Start()
+        return $true
+    } catch { return $false }
+    finally { if ($null -ne $listener) { $listener.Stop() } }
+}
+function Resolve-ServicePort {
+    $configured = [Uri]$config.Url
+    if ($configured.Scheme -ne 'http' -or -not $configured.IsLoopback) {
+        throw 'Automatic startup requires an HTTP loopback URL.'
+    }
+    $port = $configured.Port
+    if ($port -le 0) { $port = 80 }
+    if ((Test-Health $port) -or (Test-LoopbackPort $port)) { return $port }
+    # Windows (Hyper-V / WinNAT / WSL) reserves blocks of TCP ports. Binding one
+    # of those ports fails with EADDRINUSE even when no process is listening.
+    foreach ($candidate in 3100..3999) {
+        if (Test-LoopbackPort $candidate) {
+            $builder = New-Object System.UriBuilder $config.Url
+            $builder.Port = $candidate
+            $config.Url = $builder.Uri.AbsoluteUri
+            $config | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $PSScriptRoot 'desktop-config.json') -Encoding UTF8
+            Add-Content -LiteralPath (Join-Path $logs 'port-fallback.log') -Encoding UTF8 -Value "$(Get-Date -Format o) Port $port is reserved by Windows. Using $($config.Url)"
+            return $candidate
+        }
+    }
+    throw "Port $port is reserved by Windows and no fallback loopback port is free."
 }
 function Start-Bun([string]$Arguments, [string]$Name) {
     $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fff'
@@ -28,13 +61,14 @@ function Start-Bun([string]$Arguments, [string]$Name) {
 try {
     try { $locked = $mutex.WaitOne(105000) } catch [Threading.AbandonedMutexException] { $locked = $true }
     if (-not $locked) { throw 'Another desktop startup is still in progress.' }
-    if (Test-Health) { return }
+    $port = Resolve-ServicePort
+    if (Test-Health $port) { return }
     if (-not (Test-Path -LiteralPath $bun -PathType Leaf)) { throw 'Bun was moved. Run install.ps1 again.' }
     if (-not (Test-Path -LiteralPath (Join-Path $repo 'node_modules'))) { throw 'Run bun install in the repository first.' }
     $env:PATH = (Split-Path -Parent $bun) + ';' + $env:PATH
     $env:RCS_HOST = '127.0.0.1'
-    $env:RCS_PORT = '3000'
-    $env:RCS_BASE_URL = 'http://127.0.0.1:3000'
+    $env:RCS_PORT = "$port"
+    $env:RCS_BASE_URL = "http://127.0.0.1:$port"
     $env:RCS_HEALTH_TIMEOUT_MS = '90000'
     # Preserve all existing non-local proxy exclusions.
     $env:NO_PROXY = (@($env:NO_PROXY, $env:no_proxy, 'localhost,127.0.0.1,::1') | Where-Object { $_ }) -join ','
@@ -55,7 +89,7 @@ try {
         $legacy = $true
     }
     $deadline = [DateTime]::UtcNow.AddSeconds(90)
-    while (-not (Test-Health)) {
+    while (-not (Test-Health $port)) {
         if ($server.HasExited) { throw "Server exited. See $logs" }
         if ([DateTime]::UtcNow -gt $deadline) { throw "Server startup timed out. See $logs" }
         Start-Sleep -Milliseconds 500

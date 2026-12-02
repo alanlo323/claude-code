@@ -28,14 +28,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        try {
-            var json = File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "desktop-config.json"));
-            var config = new JavaScriptSerializer().Deserialize<DesktopConfig>(json);
-            var url = new Uri(config.Url);
-            if (url.Scheme != "https" && !(url.Scheme == "http" && url.IsLoopback))
-                throw new InvalidOperationException("Use HTTPS or a local loopback URL.");
-            Home = url.AbsoluteUri;
-        } catch (Exception ex) {
+        try { LoadHome(); } catch (Exception ex) {
             MessageBox.Show(ex.Message, "RealAgentic configuration", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
@@ -62,6 +55,16 @@ internal static class Program
             }
             finally { mutex.ReleaseMutex(); }
         }
+    }
+
+    internal static void LoadHome()
+    {
+        var json = File.ReadAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "desktop-config.json"));
+        var config = new JavaScriptSerializer().Deserialize<DesktopConfig>(json);
+        var url = new Uri(config.Url);
+        if (url.Scheme != "https" && !(url.Scheme == "http" && url.IsLoopback))
+            throw new InvalidOperationException("Use HTTPS or a local loopback URL.");
+        Home = url.AbsoluteUri;
     }
 }
 
@@ -118,6 +121,7 @@ internal sealed class MainWindow : Form
         {
             await StartBackendAsync();
             if (IsDisposed) return;
+            Program.LoadHome();
             status.Text = "正在打开工作区…";
             var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "RealAgenticDesktop", "WebView2Profile");
             var environment = await CoreWebView2Environment.CreateAsync(null, profile, null);

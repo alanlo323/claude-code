@@ -29,8 +29,8 @@ already be installed; the SDK does not contain the Evergreen Runtime.
 Double-click the shortcut to launch. On upstream, startup launches the loopback-only
 RCS server and the `remote-control` bridge using a locally generated transport key.
 On checkouts with `scripts/rcs-stack/main.ts`, it launches that local stack instead.
-An already healthy server on port 3000 is reused; its existing worker configuration
-is left to that server's owner. Health success confirms HTTP availability, not model
+An already healthy server on the configured loopback port is reused; its existing
+worker configuration is left to that server's owner. Health success confirms HTTP availability, not model
 provider connectivity or worker readiness. Startup errors appear in the window;
 server and worker output goes to the installation's `logs` directory.
 
@@ -53,7 +53,9 @@ using a checkout that offers that distinction.
 `-InstallDirectory` and `-ShortcutDirectory` allow custom destinations.
 `-SkipBuild` reuses a previous build; `-NoShortcut` skips shortcut creation.
 Close the desktop window before reinstalling. Re-run installation after moving
-the checkout or Bun. Automatic startup currently uses port 3000; custom service
+the checkout or Bun. Automatic startup prefers the URL in `desktop-config.json`
+(default `http://127.0.0.1:3000/code/`). If Windows has reserved that port, startup
+selects another free loopback port and rewrites the config. Custom service
 URLs require `-ConnectOnly`. No startup-at-login entry is created.
 
 To uninstall, close the window and remove the shortcut and installation directory.
