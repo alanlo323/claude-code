@@ -11,6 +11,7 @@ import { TaskOutput } from './task/TaskOutput.js'
 import { getCwd } from './cwd.js'
 import { randomUUID } from 'crypto'
 import { formatShellPrefixCommand } from './bash/shellPrefix.js'
+import { appendHookArgs } from './hooks/assembleHookCommand.js'
 import {
   getHookEnvFilePath,
   invalidateSessionEnvCache,
@@ -819,6 +820,28 @@ function processHookJSONOutput({
   }
 }
 
+function applyHookTemplate(
+  value: string,
+  rootPath: string | undefined,
+  dataPath: string | undefined,
+  pluginOpts: ReturnType<typeof loadPluginOptions> | undefined,
+): string {
+  let out = value
+  if (rootPath !== undefined) {
+    out = out.replace(/\$\{CLAUDE_PLUGIN_ROOT\}/g, () => rootPath)
+  }
+  if (dataPath !== undefined) {
+    out = out.replace(/\$\{CLAUDE_PLUGIN_DATA\}/g, () => dataPath)
+  }
+  if (pluginOpts) {
+    // Throws if a referenced key is missing — that means the hook uses a key
+    // that's either not declared in manifest.userConfig or not yet configured.
+    // Caught upstream like any other hook exec failure.
+    out = substituteUserConfigVariables(out, pluginOpts)
+  }
+  return out
+}
+
 /**
  * Execute a command-based hook using bash or PowerShell.
  *
@@ -902,8 +925,15 @@ async function execCommandHook(
   // Order matches MCP/LSP (plugin vars FIRST, then user config) so a user-
   // entered value containing the literal text ${CLAUDE_PLUGIN_ROOT} is treated
   // as opaque — not re-interpreted as a template.
+  //
+  // Args are substituted per element, then shell-quoted. Quoting after
+  // substitution keeps a plugin path that contains spaces or quotes as one
+  // argv entry. Quoting before substitution would let a quote in the path
+  // break out of the wrapper.
   let command = hook.command
   let pluginOpts: ReturnType<typeof loadPluginOptions> | undefined
+  let rootPath: string | undefined
+  let dataPath: string | undefined
   if (pluginRoot) {
     // Plugin directory gone (orphan GC race, concurrent session deleted it):
     // throw so callers yield a non-blocking error. Running would fail — and
@@ -924,19 +954,21 @@ async function execCommandHook(
     // want native C:\... backslashes. Inlining also lets us use the function-
     // form .replace() so paths containing $ aren't mangled by $-pattern
     // interpretation (rare but possible: \\server\c$\plugin).
-    const rootPath = toHookPath(pluginRoot)
-    command = command.replace(/\$\{CLAUDE_PLUGIN_ROOT\}/g, () => rootPath)
+    rootPath = toHookPath(pluginRoot)
     if (pluginId) {
-      const dataPath = toHookPath(getPluginDataDir(pluginId))
-      command = command.replace(/\$\{CLAUDE_PLUGIN_DATA\}/g, () => dataPath)
-    }
-    if (pluginId) {
+      dataPath = toHookPath(getPluginDataDir(pluginId))
       pluginOpts = loadPluginOptions(pluginId)
-      // Throws if a referenced key is missing — that means the hook uses a key
-      // that's either not declared in manifest.userConfig or not yet configured.
-      // Caught upstream like any other hook exec failure.
-      command = substituteUserConfigVariables(command, pluginOpts)
     }
+    command = applyHookTemplate(command, rootPath, dataPath, pluginOpts)
+  }
+  if (hook.args && hook.args.length > 0) {
+    command = appendHookArgs(
+      command,
+      hook.args.map(arg =>
+        applyHookTemplate(arg, rootPath, dataPath, pluginOpts),
+      ),
+      isPowerShell,
+    )
   }
 
   // On Windows (bash only), auto-prepend `bash` for .sh scripts so they

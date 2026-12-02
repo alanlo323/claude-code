@@ -32,6 +32,15 @@ function buildHookSchemas() {
   const BashCommandHookSchema = z.object({
     type: z.literal('command').describe('Shell command hook type'),
     command: z.string().describe('Shell command to execute'),
+    // argv for `command`. Plugin hooks set command to the executable
+    // (`node`) and pass script paths here. Stripping this field spawns
+    // the runtime with no script, so it evals hook JSON from stdin.
+    args: z
+      .array(z.string())
+      .optional()
+      .describe(
+        'Arguments for the command. Each value is shell-quoted and appended; it is not parsed as a shell string.',
+      ),
     if: IfConditionSchema(),
     shell: z
       .enum(SHELL_TYPES)
