@@ -27,6 +27,7 @@ import {
   saveGlobalConfig,
 } from '../utils/config.js'
 import { logForDebugging } from '../utils/debug.js'
+import { reportLoadingProgress } from '../utils/loadingScreenSignal.js'
 import { detectCurrentRepository } from '../utils/detectRepository.js'
 import { logForDiagnosticsNoPII } from '../utils/diagLogs.js'
 import { initJetBrainsDetection } from '../utils/envDynamic.js'
@@ -65,6 +66,7 @@ let telemetryInitialized = false
 
 export const init = memoize(async (): Promise<void> => {
   const initStartTime = Date.now()
+  reportLoadingProgress('正在初始化')
   logForDiagnosticsNoPII('info', 'init_started')
   profileCheckpoint('init_function_start')
 
@@ -237,13 +239,13 @@ export const init = memoize(async (): Promise<void> => {
       })
     }
 
-    // Surface ripgrep fallback (e.g. Android/Termux) once per session.
-    // Goes to stderr so it doesn't corrupt pipe-mode (`-p`) stdout.
+    // Resolve ripgrep once per session. The fallback note stays in the debug
+    // log so it does not appear ahead of the interactive screen.
     try {
       const { getRipgrepStatus } = await import('../utils/ripgrep.js')
       const status = getRipgrepStatus()
       if (status.note) {
-        process.stderr.write(`[ripgrep] ${status.note}\n`)
+        logForDebugging(`[ripgrep] ${status.note}`)
       }
     } catch {
       // Ripgrep status is best-effort; never block init.

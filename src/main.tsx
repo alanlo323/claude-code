@@ -162,6 +162,7 @@ import {
   renderAndRun,
   showSetupScreens,
 } from './interactiveHelpers.js';
+import { reportLoadingProgress, signalLoadingScreenDone } from './utils/loadingScreenSignal.js';
 import { initBuiltinPlugins } from './plugins/bundled/index.js';
 /* eslint-enable @typescript-eslint/no-require-imports */
 import { checkQuotaStatus } from './services/claudeAiLimits.js';
@@ -1019,6 +1020,7 @@ export async function main() {
   profileCheckpoint('main_client_type_determined');
 
   // Parse and load settings flags early, before init()
+  reportLoadingProgress('正在載入設定');
   eagerLoadSettings();
 
   profileCheckpoint('main_before_run');
@@ -1064,6 +1066,7 @@ async function getInputPrompt(
 }
 
 async function run(): Promise<CommanderCommand> {
+  reportLoadingProgress('正在準備指令');
   profileCheckpoint('run_function_start');
 
   // Create help config that sorts options by long option name.
@@ -1094,6 +1097,7 @@ async function run(): Promise<CommanderCommand> {
     await Promise.all([ensureMdmSettingsLoaded(), ensureKeychainPrefetchCompleted()]);
     profileCheckpoint('preAction_after_mdm');
     await init();
+    reportLoadingProgress('正在準備環境');
     profileCheckpoint('preAction_after_init');
 
     // process.title on Windows sets the console title directly; on POSIX,
@@ -2336,6 +2340,7 @@ async function run(): Promise<CommanderCommand> {
       // The later REPL-path maybeActivateProactive() calls are idempotent.
       maybeActivateProactive(options);
 
+      reportLoadingProgress('正在載入工具');
       let tools = getTools(toolPermissionContext);
 
       // Apply coordinator mode tool filtering for headless path
@@ -2376,6 +2381,7 @@ async function run(): Promise<CommanderCommand> {
 
       // IMPORTANT: setup() must be called before any other code that depends on the cwd or worktree setup
       profileCheckpoint('action_before_setup');
+      reportLoadingProgress('正在設定工作區');
       logForDebugging('[STARTUP] Running setup()...');
       const setupStart = Date.now();
       const { setup } = await import('./setup.js');
@@ -2509,6 +2515,7 @@ async function run(): Promise<CommanderCommand> {
       // Reuse preSetupCwd unless setup() chdir'd (worktreeEnabled). Saves a
       // getCwd() syscall in the common path.
       const currentCwd = worktreeEnabled ? getCwd() : preSetupCwd;
+      reportLoadingProgress('正在載入指令');
       logForDebugging('[STARTUP] Loading commands and agents...');
       const commandsStart = Date.now();
       // Join the promises kicked before setup() (or start fresh if
@@ -2755,6 +2762,8 @@ async function run(): Promise<CommanderCommand> {
           installAsciicastRecorder();
         }
 
+        reportLoadingProgress('正在開啟主畫面');
+        signalLoadingScreenDone();
         const { createRoot } = await import('@anthropic/ink');
         root = await createRoot(ctx.renderOptions);
 

@@ -59,7 +59,7 @@ internal static class Program
 
         ProcessStartInfo start = new ProcessStartInfo();
         start.FileName = bun;
-        start.Arguments = "run dev";
+        start.Arguments = "run --silent dev";
         start.WorkingDirectory = repo;
         start.UseShellExecute = false;
         using (Process process = Process.Start(start))
