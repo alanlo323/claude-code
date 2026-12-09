@@ -6,7 +6,8 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32;
 
 // Launches this checkout from whichever directory the executable lives in.
-// --install registers that same location in the Start menu and the Windows apps list.
+// The coding session always starts in SessionDirectory.
+// --install registers the executable in the Start menu and the Windows apps list.
 
 [assembly: AssemblyTitle("Claude Code")]
 [assembly: AssemblyProduct("Claude Code")]
@@ -18,6 +19,8 @@ internal static class Program
     const string AppName = "Claude Code";
     const string AppId = "ClaudeCode.CLI";
     const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ClaudeCode";
+    const string SessionDirectory = @"O:\ClaudeSandbox";
+    const string SessionCwdVariable = "CLAUDE_CODE_SESSION_CWD";
 
     [STAThread]
     static int Main(string[] args)
@@ -42,6 +45,7 @@ internal static class Program
     {
         string repo = RepositoryDirectory();
         EnsureRepository(repo);
+        Directory.CreateDirectory(SessionDirectory);
         string bun = FindBun();
         if (bun == null)
         {
@@ -62,6 +66,7 @@ internal static class Program
         start.Arguments = "run --silent dev";
         start.WorkingDirectory = repo;
         start.UseShellExecute = false;
+        start.EnvironmentVariables[SessionCwdVariable] = SessionDirectory;
         using (Process process = Process.Start(start))
         {
             if (process == null) throw new InvalidOperationException("Could not start Bun.");
@@ -83,7 +88,7 @@ internal static class Program
         EnsureRepository(repo);
         Directory.CreateDirectory(StartMenuDirectory());
         string shortcut = ShortcutPath();
-        CreateShortcut(shortcut, exe, repo);
+        CreateShortcut(shortcut, exe, SessionDirectory);
         TrySetAppUserModelId(shortcut);
         WriteUninstallKey(repo, exe);
         SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);
@@ -106,7 +111,7 @@ internal static class Program
     static int Usage()
     {
         Console.WriteLine(AppName);
-        Console.WriteLine("  (no arguments)  Start bun run dev in this program's folder");
+        Console.WriteLine("  (no arguments)  Start bun run dev in " + SessionDirectory);
         Console.WriteLine("  --install       Add the Start menu and Windows apps entry");
         Console.WriteLine("  --uninstall     Remove that entry");
         return 1;

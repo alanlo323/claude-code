@@ -8,7 +8,13 @@ import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import { getMacroDefines, DEFAULT_BUILD_FEATURES } from './defines.ts'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dlopen } from 'bun:ffi'
 
 // Resolve project root from this script's location
@@ -81,6 +87,14 @@ function resolveBunExecutable(): string {
 
 const childArgs = process.argv.slice(2)
 const bunCmd = resolveBunExecutable()
+
+// The Windows launcher sets this so the session opens in a fixed sandbox
+// while bun itself still runs from the repository.
+function cliWorkingDirectory(): string {
+  const session = process.env.CLAUDE_CODE_SESSION_CWD?.trim()
+  if (session && existsSync(session)) return session
+  return projectRoot
+}
 
 // Same terra cotta as the in-app Clawd mascot (clawd_body / #D77757).
 const ORANGE = '\x1b[38;2;215;119;87m'
@@ -407,7 +421,7 @@ try {
       stdin: 'inherit',
       stdout: 'inherit',
       stderr: 'inherit',
-      cwd: projectRoot,
+      cwd: cliWorkingDirectory(),
       env,
     },
   )
